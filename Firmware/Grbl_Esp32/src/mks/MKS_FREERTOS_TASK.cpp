@@ -15,6 +15,11 @@ TaskHandle_t frame_task_tcb = NULL;
 
 static void mks_page_data_updata(void);
 
+// Auto WiFi connect variables
+static uint32_t boot_time_counter = 0;
+static bool auto_connect_attempted = false;
+#define AUTO_CONNECT_DELAY_MS 10000  // 10 seconds after boot
+
 IRAM_ATTR void lvgl_disp_task(void *parg) { 
 
 #if defined(USE_DelayUntil)
@@ -192,6 +197,20 @@ static void mks_page_data_updata(void) {
         }
     }
     count_updata++;
+    
+    // Auto WiFi connect logic
+    #if defined(ENABLE_WIFI)
+    if (!auto_connect_attempted && mks_wifi.auto_connect_enabled) {
+        boot_time_counter += 5; // Increment by 5ms each cycle
+        if (boot_time_counter >= AUTO_CONNECT_DELAY_MS) {
+            auto_connect_attempted = true;
+            // Only attempt auto-connect if not already connected and have stored credentials
+            if (!mks_get_wifi_status() && strlen(mks_wifi.wifi_name_connect) > 0) {
+                WebUI::wifi_config.mks_setup();
+            }
+        }
+    }
+    #endif
 }
 
 // // tskNO_AFFINIT 

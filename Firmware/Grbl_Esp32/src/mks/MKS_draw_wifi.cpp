@@ -119,6 +119,16 @@ static void event_handler_wifi_disconnect(lv_obj_t* obj, lv_event_t event) {
         wifi_src.wifi_kb_flag = wifi_kb_send_wifi_disconnect;
 	}
 }
+
+static void event_handler_auto_connect_toggle(lv_obj_t* obj, lv_event_t event) {
+	if (event == LV_EVENT_RELEASED) {
+        mks_wifi.auto_connect_enabled = !mks_wifi.auto_connect_enabled;
+        // Update button text
+        lv_label_set_text(wifi_src.wifi_label_auto_connect, 
+                         mks_wifi.auto_connect_enabled ? "Auto Connect: ON" : "Auto Connect: OFF");
+        mks_wifi_save_auto_connect_config(); // Save the setting
+	}
+}
 #endif
 
 
@@ -394,6 +404,17 @@ void mks_draw_wifi_had_connect(void) {
     wifi_src.wifi_label_ip = label_for_text(mks_global.mks_src, wifi_src.wifi_label_ip, wifi_src.wifi_src_1 ,10, 30, LV_ALIGN_OUT_BOTTOM_LEFT, ip_str);
     wifi_src.wifi_label_rssi = label_for_text(mks_global.mks_src, wifi_src.wifi_label_rssi, wifi_src.wifi_src_1 ,10, 50, LV_ALIGN_OUT_BOTTOM_LEFT, rssi_str);
 
+    // Add auto connect toggle button
+    wifi_src.wifi_toggle_auto_connect = lv_btn_create(wifi_src.wifi_src_1, NULL);
+    lv_obj_set_size(wifi_src.wifi_toggle_auto_connect, 200, 30);
+    lv_obj_set_pos(wifi_src.wifi_toggle_auto_connect, 10, 70);
+    lv_obj_set_event_cb(wifi_src.wifi_toggle_auto_connect, event_handler_auto_connect_toggle);
+    
+    wifi_src.wifi_label_auto_connect = lv_label_create(wifi_src.wifi_toggle_auto_connect, NULL);
+    lv_label_set_text(wifi_src.wifi_label_auto_connect, 
+                     mks_wifi.auto_connect_enabled ? "Auto Connect: ON" : "Auto Connect: OFF");
+    lv_obj_align(wifi_src.wifi_label_auto_connect, NULL, LV_ALIGN_CENTER, 0, 0);
+
     mks_ui_page.mks_ui_page = MKS_UI_Wifi; 
 	mks_ui_page.wait_count = DEFAULT_UI_COUNT;
 }
@@ -642,6 +663,27 @@ void mks_clear_wifi(void) {
 	lv_obj_clean(mks_global.mks_src);
 }
 
+void mks_wifi_save_auto_connect_config(void) {
+    SdCard tf;
+    tf.init(); // Initialize SD card
+    String config = String(mks_wifi.auto_connect_enabled ? "1" : "0");
+    tf.writeFile("/mks_wifi_autoconnect.txt", config.c_str());
+}
+
+void mks_wifi_load_auto_connect_config(void) {
+    SdCard tf;
+    tf.init(); // Initialize SD card
+    if (tf.file_check("/mks_wifi_autoconnect.txt")) {
+        String data = tf.readFileLine("/mks_wifi_autoconnect.txt", 1);
+        if (data.length() > 0 && data != "Failed to open file for reading") {
+            mks_wifi.auto_connect_enabled = (data.charAt(0) == '1');
+        } else {
+            mks_wifi.auto_connect_enabled = false; // Default value
+        }
+    } else {
+        mks_wifi.auto_connect_enabled = false; // Default if no file
+    }
+}
 
 #endif
 

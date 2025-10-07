@@ -138,6 +138,10 @@ typedef struct {
     lv_obj_t *wifi_label_disconnect;
 
     lv_obj_t *wifi_label_info;
+    
+    // Auto connect toggle
+    lv_obj_t *wifi_toggle_auto_connect;
+    lv_obj_t *wifi_label_auto_connect;
 }MKS_WIFI_PAGE_T;
 extern MKS_WIFI_PAGE_T wifi_src;
 
@@ -154,6 +158,8 @@ void draw_pos_wifi_popup(const char *text, char *file_name);
 void mks_draw_wifi_scanf(void);     // 提示扫描界面
 void mks_draw_wifi_show(void);           // 正常wifi界面
 void mks_draw_wifi_had_connect(void);
+void mks_wifi_save_auto_connect_config(void);
+void mks_wifi_load_auto_connect_config(void);
 #endif
 
 #endif

@@ -1,4 +1,5 @@
 #include "MKS_LVGL.h"
+#include "MKS_draw_wifi.h"
 #include "TFT_eSPI.h"
 
 #define LV_BUF_SIZE              10 * LV_HOR_RES_MAX
@@ -127,6 +128,8 @@ void mks_grbl_parg_init(void) {
     mks_wifi.wifi_scanf_status = wifi_none;
     mks_grbl.wifi_connect_enable = false;
     mks_wifi.begin_scanf_num = 0;
+    mks_wifi.auto_connect_enabled = false;
+    mks_wifi_load_auto_connect_config(); // Load saved auto-connect setting
     #endif
 }
 

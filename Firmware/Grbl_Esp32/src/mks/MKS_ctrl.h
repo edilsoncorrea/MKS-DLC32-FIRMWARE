@@ -49,6 +49,7 @@ typedef struct {
     mks_wifi_status_t wifi_scanf_status;    
     uint8_t wifi_choose;  
     char wifi_name_connect[MKS_WIFI_NAME_LEN];
+    bool auto_connect_enabled;      // WiFi auto connect on boot
 }MKS_WIFI_t;
 extern MKS_WIFI_t mks_wifi;
 #endif
